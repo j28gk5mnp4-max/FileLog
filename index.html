@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090c0e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>FileLog</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="icon" href="./icon-192.png">
+  <style>
+    :root {
+      color-scheme: dark; --accent: #3ce5df; --bg: #090c0e; --card: #13181c;
+      --line: #2b353d; --text: #f5f7f8; --muted: #a7b3bd; --paid: #64ecaa; --open: #ffd371;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    button, input, select { font: inherit; }
+    button, input, select, a { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; color: inherit; }
+    button:disabled { cursor: wait; opacity: .6; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .shell { max-width: 690px; margin: auto; padding: max(20px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); }
+    header, .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 30px; font-weight: 780; letter-spacing: -.05em; }
+    .brand img { width: 36px; border-radius: 9px; }
+    .accent { color: var(--accent); }
+    h1 { font-size: clamp(30px, 8vw, 42px); margin: 0; line-height: 1.1; letter-spacing: -.045em; overflow-wrap: anywhere; }
+    h2 { font-size: 19px; margin: 0 0 12px; }
+    .bar { margin: 24px 0 15px; }
+    .arrows { display: flex; gap: 8px; }
+    .icon, .options { min-height: 48px; border: 1px solid var(--line); background: var(--card); border-radius: 12px; }
+    .icon { width: 52px; font-size: 29px; line-height: 1; }
+    .options { padding: 0 13px; font-size: 14px; }
+    .months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .month { text-align: left; min-height: 65px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); overflow-wrap: anywhere; }
+    .month.active { border-color: var(--accent); }
+    .month.empty { color: var(--muted); }
+    .month-name { display: block; font-size: 17px; font-weight: 700; }
+    .summary, .meta { font-size: 13px; color: var(--muted); }
+    .summary { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 7px; margin-top: 3px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: 0 0 7px; }
+    .paid { color: var(--paid); }
+    .open { color: var(--open); }
+    .list, .stack { display: grid; gap: 10px; }
+    .entry { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; padding: 14px; width: 100%; text-align: left; }
+    .entry, .panel { border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    .panel { padding: 16px; }
+    .position { color: var(--muted); font-variant-numeric: tabular-nums; background: #222b31; border-radius: 7px; min-width: 32px; text-align: center; padding: 4px; font-size: 13px; font-weight: 700; }
+    .entry-title { display: block; font-weight: 700; overflow-wrap: anywhere; }
+    .entry-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+    .status { display: inline-block; border: 1px solid currentColor; border-radius: 8px; padding: 2px 6px; font-size: 12px; font-weight: 700; }
+    .status.archive { color: var(--muted); }
+    .action { min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); padding: 10px 14px; font-weight: 650; }
+    .primary { color: var(--accent); border-color: var(--accent); }
+    .danger { color: #ffa7ac; }
+    .wide { width: 100%; }
+    .after { margin-top: 14px; }
+    .quiet { color: var(--muted); margin: 0; }
+    label { display: grid; gap: 5px; font-weight: 600; }
+    input, select { width: 100%; min-width: 0; min-height: 46px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 16px; }
+    input[type=file] { min-height: 48px; }
+    form { display: grid; gap: 14px; }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 10px; }
+    .attachment { display: block; color: var(--accent); padding: 12px 0; overflow-wrap: anywhere; }
+    .preview { margin: 0; }
+    .preview a { display: block; }
+    .preview img { display: block; width: auto; max-width: 100%; max-height: 480px; border-radius: 9px; object-fit: contain; }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 8px; }
+    .swatch { display: flex; align-items: center; justify-content: center; gap: 7px; padding-inline: 8px; font-size: 14px; }
+    .swatch[aria-pressed=true] { border-color: var(--accent); }
+    .swatch .dot { background: var(--swatch); }
+    .message { margin: 14px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; overflow-wrap: anywhere; }
+    .message.failure { color: #ffb8bb; }
+    .back-label { min-height: 46px; }
+    @media (max-width: 365px) { .shell { padding-inline: 12px; } .month { padding-inline: 8px; } .pair { grid-template-columns: 1fr; } }
+  </style>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><img src="./icon-192.png" alt=""> <span>File<span class="accent">Log</span></span></div>
+      <button id="options" class="options" type="button">⚙ Optionen</button>
+    </header>
+    <p id="message" class="message" role="status" hidden></p>
+    <main id="screen" aria-busy="true"><p class="quiet after">FileLog wird geladen …</p></main>
+  </div>
+</body>
+</html>
