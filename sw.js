@@ -1,5 +1,8 @@
-const cacheName = "filelog-shell-v2";
-const shell = ["./", "./index.html", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const cacheName = "filelog-shell-v3";
+const shell = [
+  "./", "./index.html", "./app.js",
+  "./manifest.webmanifest?v=2", "./icon-192.png?v=2", "./icon-512.png?v=2"
+];
 const allowed = new Set(shell.map(path => new URL(path, self.registration.scope).href));
 
 self.addEventListener("install", event => {
