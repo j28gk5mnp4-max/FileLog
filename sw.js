@@ -1,9 +1,11 @@
-const cacheName = "filelog-shell-v1";
+const cacheName = "filelog-shell-v2";
 const shell = ["./", "./index.html", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 const allowed = new Set(shell.map(path => new URL(path, self.registration.scope).href));
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)));
+  event.waitUntil(caches.open(cacheName).then(cache =>
+    cache.addAll(shell.map(path => new Request(new URL(path, self.registration.scope), { cache: "reload" })))
+  ));
 });
 
 self.addEventListener("activate", event => {

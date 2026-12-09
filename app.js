@@ -154,7 +154,7 @@ function renderYear() {
 function renderMonth() {
   const list = entries.filter(entry => entry.date.startsWith(monthPrefix())).sort(sortEntries);
   const items = list.map((entry, index) => `<button class="entry" data-id="${escapeHtml(entry.id)}" type="button">
-    <span class="position">${String(index + 1).padStart(2, "0")}</span>
+    <span class="position">${String(index + 1).padStart(3, "0")}</span>
     <span><span class="entry-title">${escapeHtml(entry.title)}</span>
     <span class="meta">${showDate(entry.date)} · ${escapeHtml(typeLabel(entry))}</span>
     <span class="entry-bottom"><span>${amountLabel(entry.amount)}</span>${statusBadge(entry.status)}</span></span></button>`).join("");
